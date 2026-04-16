@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>AviaJaba | Fleet Control</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f3f4f6;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --warning: #f59e0b;
+            --warning-hover: #d97706;
+            --flight: #10b981;
+            --flight-hover: #059669;
+            --surface: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            color: white;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar nav a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            display: block;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar nav a:hover,
+        .sidebar nav a.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 3rem 4rem;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .btn-warning:hover {
+            background-color: var(--warning-hover);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .btn-danger:hover {
+            background-color: var(--danger-hover);
+        }
+
+        .table-container {
+            background: var(--surface);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            padding: 1.25rem 1.5rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        td {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid #f1f5f9;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            vertical-align: middle;
+        }
+
+        tbody tr {
+            transition: background-color 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .actions-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem;
+            color: var(--text-muted);
+        }
+
+        .badge {
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+
+        .stat-line {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .stat-line strong {
+            color: var(--text-main);
+            font-weight: 600;
+            display: inline-block;
+            width: 50px;
+        }
+
+        .mini-form {
+            display: flex;
+            gap: 5px;
+        }
+
+        .mini-input {
+            width: 80px;
+            padding: 0.4rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        .btn-mini-primary {
+            background-color: var(--primary);
+            color: white;
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-mini-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-mini-success {
+            background-color: var(--flight);
+            color: white;
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-mini-success:hover {
+            background-color: var(--flight-hover);
+        }
+    </style>
+</head>
+
+<body>
+    <aside class="sidebar">
+        <h2>✈️ AviaJaba</h2>
+        <nav><a href="/airplanes" class="active">Fleet Dashboard</a></nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="header">
+            <div>
+                <h1>Aircraft Fleet</h1>
+                <p style="color: var(--text-muted); margin-top: 0.5rem;">Manage your airline's operational aircraft
+                    database and schedule flights.</p>
+            </div>
+            <a th:href="@{/airplanes/form}" class="btn btn-primary"><span>+</span> Register Aircraft</a>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Registration</th>
+                        <th>Model</th>
+                        <th>Fleet Stats</th>
+                        <th>Manuf. ID</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="airplane : ${airplanes}">
+                        <td><span class="badge" th:text="'#' + ${airplane.id}"></span></td>
+                        <td th:text="${airplane.model}" style="font-weight: 600;"></td>
+                        <td>
+                            <div class="stat-line"><strong>Pax:</strong> <span
+                                    th:text="${airplane.passengerCapacity}"></span> </div>
+                            <div class="stat-line"><strong>Flown:</strong> <span
+                                    th:text="${airplane.totalKmFlown}"></span> km</div>
+                            <div class="stat-line"><strong>Fuel:</strong> <span
+                                    th:text="${airplane.currentFuel}"></span> / <span
+                                    th:text="${airplane.maxFuel}"></span></div>
+                        </td>
+                        <!-- Constraint: Display only the id of the associated Manufacturer -->
+                        <td><span style="font-family: monospace; font-size: 1.1rem"
+                                th:text="${airplane.manufacturer.id}"></span></td>
+                        <td class="actions">
+                            <div class="actions-row">
+                                <a th:href="@{/airplanes/{id}(id=${airplane.id})}" class="btn btn-warning">Edit</a>
+                                <a th:href="@{/airplanes/{id}/delete(id=${airplane.id})}" class="btn btn-danger"
+                                    onclick="return confirm('Please confirm removal of this aircraft from the operational fleet.');">Delete</a>
+                            </div>
+
+                            <form th:action="@{/airplanes/{id}/fly(id=${airplane.id})}" method="post" class="mini-form">
+                                <input type="number" step="0.1" name="km" placeholder="km" required class="mini-input">
+                                <button type="submit" class="btn-mini-success">Fly</button>
+                            </form>
+
+                            <form th:action="@{/airplanes/{id}/refuel(id=${airplane.id})}" method="post"
+                                class="mini-form">
+                                <input type="number" step="0.1" name="amount" placeholder="Fuel Vol" required
+                                    class="mini-input">
+                                <button type="submit" class="btn-mini-primary">Refuel</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(airplanes)}">
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <h3 style="margin-bottom: 0.5rem; color: var(--text-main);">No aircraft registered yet
+                                </h3>
+                                <p>Use the "Register Aircraft" button above to add an airplane to the fleet.</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</body>
+
+</html>

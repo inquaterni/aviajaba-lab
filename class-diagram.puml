@@ -1,0 +1,22 @@
+@startuml
+entity "Manufacturer" as manufacturer {
+  *id : Long <<generated>>
+  --
+  *name : String
+  *country : String
+}
+
+entity "Airplane" as airplane {
+  *id : Long <<generated>>
+  --
+  *model : String
+  *passengerCapacity : int
+  *maxFuel : double
+  *currentFuel : double
+  *maxFlightRange : double
+  *totalKmFlown : double
+  *manufacturer_id : Long <<FK>>
+}
+
+manufacturer "1" -- "0..*" airplane
+@enduml

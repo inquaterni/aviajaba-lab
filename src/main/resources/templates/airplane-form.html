@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${airplane.id == null} ? 'Add Aircraft | AviaJaba' : 'Update Aircraft | AviaJaba'">Airplane Form
+    </title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f3f4f6;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --surface: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border: #d1d5db;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            color: white;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+        }
+
+        .sidebar nav a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            display: block;
+            font-weight: 600;
+        }
+
+        .sidebar nav a:hover,
+        .sidebar nav a.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+            color: white;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 3rem 4rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+        }
+
+        .header a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .header a:hover {
+            color: var(--primary);
+        }
+
+        .form-container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--surface);
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background-color: #f9fafb;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+            background-color: white;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            flex: 1;
+            text-align: center;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-save {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-save:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-cancel {
+            background-color: #f3f4f6;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .btn-cancel:hover {
+            background-color: #e5e7eb;
+        }
+    </style>
+</head>
+
+<body>
+    <aside class="sidebar">
+        <h2>✈️ AviaJaba</h2>
+        <nav><a href="/airplanes">Fleet Dashboard</a></nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="header">
+            <a href="/airplanes">← Back to Fleet</a>
+            <h1 style="margin-top: 1rem;"
+                th:text="${airplane.id == null} ? 'Register New Aircraft' : 'Update Aircraft Configuration'">Form</h1>
+        </div>
+
+        <div class="form-container">
+            <form th:action="@{/airplanes/save}" th:object="${airplane}" method="post">
+                
+                <div th:if="${#fields.hasErrors('*')}" style="color: red; margin-bottom: 15px; padding: 10px; border: 1px solid red; border-radius: 8px; background-color: #fee2e2;">
+                    <strong>Validation failed:</strong>
+                    <ul style="margin-top: 5px; padding-left: 20px;">
+                        <li th:each="err : ${#fields.errors('*')}" th:text="${err}"></li>
+                    </ul>
+                </div>
+
+                <input type="hidden" th:field="*{id}" />
+                <input type="hidden" th:field="*{currentFuel}" />
+                <input type="hidden" th:field="*{totalKmFlown}" />
+
+                <div class="form-group">
+                    <label for="model">Aircraft Model Designation</label>
+                    <input type="text" id="model" th:field="*{model}" placeholder="e.g. 737 MAX 8" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="maxFuel">Max Fuel Capacity (L)</label>
+                    <input type="number" step="0.1" id="maxFuel" th:field="*{maxFuel}" placeholder="e.g. 15000" required
+                        min="1" max="500000" />
+                </div>
+
+                <div class="form-group">
+                    <label for="maxFlightRange">Max Flight Range (km)</label>
+                    <input type="number" step="0.1" id="maxFlightRange" th:field="*{maxFlightRange}"
+                        placeholder="e.g. 5000" required min="1" max="50000" />
+                </div>
+
+                <div class="form-group">
+                    <label for="passengerCapacity">Maximum Seating Capacity</label>
+                    <input type="number" id="passengerCapacity" th:field="*{passengerCapacity}" placeholder="e.g. 189"
+                        required min="1" max="1000" />
+                </div>
+
+                <div class="form-group">
+                    <label for="manufacturer">Manufacturer Identification</label>
+                    <select id="manufacturer" th:field="*{manufacturer}" required>
+                        <option value="" disabled selected>Select an Authorized Manufacturer</option>
+                        <!-- Constraint: full information of associated Manufacturer -->
+                        <option th:each="manuf : ${manufacturers}" th:value="${manuf.id}"
+                            th:text="${manuf.name + ' (' + manuf.country + ') - ID: ' + manuf.id}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-save"
+                        th:text="${airplane.id == null} ? 'Save Aircraft' : 'Confirm Updates'">Save</button>
+                    <a th:href="@{/airplanes}" class="btn btn-cancel">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</body>
+
+</html>
